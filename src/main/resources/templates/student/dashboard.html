@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Course Registration</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">📚 Course Registration</div>
+        <div class="nav-links">
+            <a th:href="@{/student/dashboard}" class="active">Dashboard</a>
+            <a th:href="@{/student/courses}">Browse Courses</a>
+            <span class="user-info">Welcome, <span th:text="${user.name}"></span></span>
+            <a th:href="@{/logout}" class="btn btn-outline-danger">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+
+        <div class="dashboard-grid">
+            <!-- Left Column: Enrollments -->
+            <div class="main-content">
+                <h2>My Enrolled Courses</h2>
+                
+                <div th:if="${enrollments.isEmpty()}" class="empty-state">
+                    <p>You haven't enrolled in any courses yet.</p>
+                    <a th:href="@{/student/courses}" class="btn btn-primary mt-2">Browse Courses</a>
+                </div>
+
+                <div th:unless="${enrollments.isEmpty()}" class="course-list">
+                    <div th:each="enrollment : ${enrollments}" class="course-card">
+                        <div class="course-header">
+                            <h3 th:text="${enrollment.course.title}">Course Title</h3>
+                            <span class="badge badge-success">Enrolled</span>
+                        </div>
+                        <p class="course-desc" th:text="${enrollment.course.description}">Description</p>
+                        <div class="course-meta">
+                            <span>👨‍🏫 Instructor: <span th:text="${enrollment.course.instructor.name}"></span></span>
+                            <span>📅 Enrolled on: <span th:text="${#temporals.format(enrollment.enrollmentDate, 'MMM dd, yyyy')}"></span></span>
+                        </div>
+                        <div class="course-actions mt-3">
+                            <form th:action="@{/student/drop/{id}(id=${enrollment.course.id})}" method="post">
+                                <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to drop this course?')">Drop Course</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Notifications -->
+            <div class="sidebar">
+                <div class="card">
+                    <div class="card-header d-flex justify-between align-center">
+                        <h3>Notifications</h3>
+                        <span th:if="${unreadCount > 0}" class="badge badge-primary" th:text="${unreadCount} + ' New'"></span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div th:if="${notifications.isEmpty()}" class="p-3 text-center text-muted">
+                            No notifications yet.
+                        </div>
+                        <ul class="notification-list">
+                            <li th:each="notification : ${notifications}" th:classappend="${!notification.read} ? 'unread' : ''">
+                                <div class="notification-content">
+                                    <p th:text="${notification.message}"></p>
+                                    <small class="text-muted" th:text="${#temporals.format(notification.timestamp, 'MMM dd, HH:mm')}"></small>
+                                </div>
+                                <form th:if="${!notification.read}" th:action="@{/student/notifications/{id}/read(id=${notification.id})}" method="post">
+                                    <button type="submit" class="btn-icon" title="Mark as read">✓</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

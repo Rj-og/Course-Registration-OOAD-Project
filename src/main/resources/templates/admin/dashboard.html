@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Course Registration</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar admin-navbar">
+        <div class="nav-brand">⚙️ Admin Control Panel</div>
+        <div class="nav-links">
+            <span class="user-info">Logged in as <span th:text="${user.name}"></span></span>
+            <a th:href="@{/logout}" class="btn btn-outline-danger">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div th:if="${message}" class="alert alert-info" th:text="${message}"></div>
+
+        <h2>Pending Approvals</h2>
+        
+        <div th:if="${pendingCourses.isEmpty()}" class="empty-state mb-5">
+            <p>No courses currently pending approval. All caught up!</p>
+        </div>
+
+        <div th:unless="${pendingCourses.isEmpty()}" class="course-list mb-5">
+            <div th:each="course : ${pendingCourses}" class="course-card border-warning">
+                <div class="course-header">
+                    <h3 th:text="${course.title}">Course Title</h3>
+                    <span class="badge badge-warning">Action Required</span>
+                </div>
+                <p class="course-desc" th:text="${course.description}">Description</p>
+                <div class="course-meta mb-3">
+                    <span>👨‍🏫 Instructor: <span th:text="${course.instructor.name}"></span></span>
+                    <span>👥 Capacity: <span th:text="${course.capacity}"></span></span>
+                </div>
+                <div class="d-flex gap-2">
+                    <form th:action="@{/admin/approve/{id}(id=${course.id})}" method="post">
+                        <button type="submit" class="btn btn-success">Approve Course</button>
+                    </form>
+                    <form th:action="@{/admin/reject/{id}(id=${course.id})}" method="post">
+                        <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Are you sure you want to reject this course?')">Reject</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <hr>
+
+        <h2 class="mt-5">System Overview (All Courses)</h2>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Course Title</th>
+                        <th>Instructor</th>
+                        <th>Status</th>
+                        <th>Enrollment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="course : ${allCourses}">
+                        <td th:text="${course.id}"></td>
+                        <td th:text="${course.title}"></td>
+                        <td th:text="${course.instructor.name}"></td>
+                        <td>
+                            <span th:if="${course.status.name() == 'OPEN'}" class="badge badge-success">Open</span>
+                            <span th:if="${course.status.name() == 'PENDING_APPROVAL'}" class="badge badge-warning">Pending</span>
+                            <span th:if="${course.status.name() == 'CLOSED'}" class="badge badge-danger">Closed</span>
+                            <span th:if="${course.status.name() == 'FULL'}" class="badge badge-info">Full</span>
+                        </td>
+                        <td th:text="${course.enrolledCount} + ' / ' + ${course.capacity}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

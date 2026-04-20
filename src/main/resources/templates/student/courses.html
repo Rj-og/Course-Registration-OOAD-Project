@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Courses - Course Registration</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">📚 Course Registration</div>
+        <div class="nav-links">
+            <a th:href="@{/student/dashboard}">Dashboard</a>
+            <a th:href="@{/student/courses}" class="active">Browse Courses</a>
+            <span class="user-info">Welcome, <span th:text="${user.name}"></span></span>
+            <a th:href="@{/logout}" class="btn btn-outline-danger">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div th:if="${message}" class="alert alert-info" th:text="${message}"></div>
+
+        <div class="d-flex justify-between align-center mb-4">
+            <h2>Available Courses</h2>
+            <form th:action="@{/student/courses}" method="get" class="search-form">
+                <input type="text" name="search" th:value="${search}" placeholder="Search courses..." class="search-input">
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a th:if="${search != null}" th:href="@{/student/courses}" class="btn btn-outline">Clear</a>
+            </form>
+        </div>
+
+        <div th:if="${courses.isEmpty()}" class="empty-state">
+            <p>No courses found.</p>
+        </div>
+
+        <div class="course-grid">
+            <div th:each="course : ${courses}" class="course-card">
+                <div class="course-header">
+                    <h3 th:text="${course.title}">Course Title</h3>
+                    <span th:if="${course.status.name() == 'OPEN'}" class="badge badge-success">Open</span>
+                    <span th:if="${course.status.name() == 'FULL'}" class="badge badge-danger">Full</span>
+                </div>
+                <p class="course-desc" th:text="${course.description}">Description</p>
+                <div class="course-meta-grid">
+                    <div class="meta-item">
+                        <span class="meta-label">Instructor</span>
+                        <span class="meta-value" th:text="${course.instructor.name}"></span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Capacity</span>
+                        <span class="meta-value" th:text="${course.enrolledCount} + ' / ' + ${course.capacity}"></span>
+                    </div>
+                </div>
+                
+                <div class="progress-bar-container mt-2 mb-3">
+                    <div class="progress-bar" th:style="'width: ' + (${course.enrolledCount} * 100.0 / ${course.capacity}) + '%'"
+                         th:classappend="${course.enrolledCount >= course.capacity} ? 'bg-danger' : 'bg-primary'"></div>
+                </div>
+
+                <div class="course-actions">
+                    <form th:action="@{/student/enroll/{id}(id=${course.id})}" method="post">
+                        <button type="submit" class="btn btn-primary btn-full" 
+                                th:disabled="${!course.isAvailable()}">
+                            <span th:text="${course.isAvailable()} ? 'Enroll Now' : 'Class Full'"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

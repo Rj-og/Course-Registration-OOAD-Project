@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor Dashboard - Course Registration</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">📚 Course Registration | Instructor Mode</div>
+        <div class="nav-links">
+            <span class="user-info">Welcome, Dr. <span th:text="${user.name}"></span></span>
+            <a th:href="@{/logout}" class="btn btn-outline-danger">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+
+        <div class="dashboard-grid">
+            <!-- Left Column: Created Courses -->
+            <div class="main-content">
+                <h2>My Courses</h2>
+                
+                <div th:if="${courses.isEmpty()}" class="empty-state">
+                    <p>You haven't created any courses yet.</p>
+                </div>
+
+                <div th:unless="${courses.isEmpty()}" class="course-list">
+                    <div th:each="course : ${courses}" class="course-card">
+                        <div class="course-header">
+                            <h3 th:text="${course.title}">Course Title</h3>
+                            <span th:if="${course.status.name() == 'OPEN'}" class="badge badge-success">Open</span>
+                            <span th:if="${course.status.name() == 'PENDING_APPROVAL'}" class="badge badge-warning">Pending</span>
+                            <span th:if="${course.status.name() == 'CLOSED'}" class="badge badge-danger">Closed</span>
+                            <span th:if="${course.status.name() == 'FULL'}" class="badge badge-info">Full</span>
+                        </div>
+                        <p class="course-desc" th:text="${course.description}">Description</p>
+                        <div class="course-stats mt-3">
+                            <div class="stat-box">
+                                <span class="stat-num" th:text="${course.enrolledCount}"></span>
+                                <span class="stat-label">Enrolled Students</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-num" th:text="${course.capacity}"></span>
+                                <span class="stat-label">Total Capacity</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Create Course Form -->
+            <div class="sidebar">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Create New Course</h3>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/instructor/create-course}" method="post">
+                            <div class="form-group">
+                                <label for="title">Course Title</label>
+                                <input type="text" id="title" name="title" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="description">Description</label>
+                                <textarea id="description" name="description" rows="3" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="capacity">Student Capacity</label>
+                                <input type="number" id="capacity" name="capacity" min="1" max="200" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full">Create Course</button>
+                        </form>
+                        <p class="text-muted text-sm mt-3 text-center">
+                            Note: New courses require Admin approval before students can enroll.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
